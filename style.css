@@ -1,6 +1,6 @@
 /* === RESET & BASE === */
 * { box-sizing: border-box; }
-html, body { width: 100%; max-width: 100%; overflow-x: clip; margin: 0; }
+html, body { width: 100%; max-width: 100%; overflow-x: clip; margin: 0; height: 100%; }
 button, input, select { font: inherit; }
 
 /* === VARIABLES === */
@@ -74,7 +74,7 @@ button, input, select { font: inherit; }
 }
 
 /* === LAYOUT === */
-body { background: var(--color-bg-body); font-family: var(--font-family); color: var(--color-text-primary); min-height: 100vh; }
+body { background: var(--color-bg-body); font-family: var(--font-family); color: var(--color-text-primary); min-height: 100dvh; }
 .layout { max-width: 800px; margin: auto; padding: var(--spacing-xl); padding-bottom: 88px; }
 .content { min-width: 0; }
 .view[hidden] { display: none; }
@@ -506,7 +506,7 @@ input.error, select.error { animation: shake 0.4s ease-in-out; }
 
 /* === AUTENTICACAO LOCAL === */
 [hidden] { display: none !important; }
-.auth-screen { min-height: 100vh; display: grid; place-items: center; padding: 24px 16px; background: radial-gradient(circle at top left, #fff0d6, transparent 42%), var(--color-bg-body); }
+.auth-screen { min-height: 100dvh; height: 100%; display: grid; place-items: center; padding: 24px 16px; background: radial-gradient(circle at top left, #fff0d6, transparent 42%), var(--color-bg-body); }
 .auth-card { width: min(100%, 430px); padding: 30px; border: 1px solid rgba(160, 110, 80, .16); border-radius: 24px; background: #fffdfa; box-shadow: 0 18px 55px rgba(94, 52, 28, .13); }
 .auth-brand { text-align: center; margin-bottom: 28px; }
 .auth-brand-icon { width: 62px; height: 62px; display: grid; place-items: center; margin: 0 auto 14px; border-radius: 19px; background: #fff0ed; font-size: 30px; }
@@ -925,17 +925,6 @@ input.error, select.error { animation: shake 0.4s ease-in-out; }
 /* === AJUSTE DE ALTURA — AUTENTICAÇÃO SEM ROLAGEM === */
 
 /* Estrutura geral */
-.auth-screen {
-    min-height: 100vh;
-    min-height: 100svh;
-    height: 100vh;
-    height: 100svh;
-    padding: 12px 22px;
-    overflow-y: auto;
-    display: grid;
-    place-items: center;
-}
-
 .auth-card {
     width: min(100%, 890px);
 }
@@ -1048,9 +1037,7 @@ input.error, select.error { animation: shake 0.4s ease-in-out; }
 /* Celulares */
 @media (max-width: 600px) {
     .auth-screen {
-        height: 100vh;
-        height: 100svh;
-        min-height: 100svh;
+        min-height: 100dvh;
         padding: 10px 12px;
         display: grid;
         place-items: center;
