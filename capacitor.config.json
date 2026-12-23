@@ -1,0 +1,6 @@
+{
+  "appId": "br.com.meucontrole.entregas",
+  "appName": "Meu Controle de Entregas",
+  "webDir": "dist",
+  "bundledWebRuntime": false
+}
