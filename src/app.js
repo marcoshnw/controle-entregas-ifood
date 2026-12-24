@@ -439,9 +439,9 @@ $('salvarReal').onclick = () => {
 
 $('limparReal').onclick = () => {
     $('dataReal').value = hojeStr;
-    $('qtdReal').value = 3;
+    $('qtdReal').value = '';
     $('ganhoReal').value = '';
-    $('gorjetaReal').value = 0;
+    $('gorjetaReal').value = '';
     $('msgReal').textContent = '';
 };
 $('historicoMes').onchange = renderHistorico;
