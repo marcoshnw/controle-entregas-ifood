@@ -7,13 +7,18 @@ const moeda = n => Number(n || 0).toLocaleString('pt-BR', { style: 'currency', c
 const nomes = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'];
 const meses = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
 const periodos = ['Almoço', 'Tarde', 'Noite', 'Almoço + Noite', 'Tarde + Noite', 'Dia inteiro'];
-const padrao = () => nomes.map((_, i) => ({ ativo: true, qtd: i < 5 ? 3 : 10, periodo: i < 5 ? 'Almoço' : i === 5 ? 'Tarde' : 'Tarde + Noite' }));
+const dadosVazios = () => nomes.map(() => ({ ativo: false, qtd: 0, periodo: 'Almoço' }));
 
 const hoje = new Date();
-const localDate = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const localDate = d => {
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+};
 const hojeStr = localDate(hoje);
 const anoAtual = hoje.getFullYear();
-let periodoAtivo = 'mes';
+let periodoAtivo = 'hoje';
 let diaSelecionado = 0;
 
 function load(k, fallback) {
@@ -25,11 +30,14 @@ function load(k, fallback) {
     }
 }
 
-let dados = load('entregas-dados', padrao());
-if (!Array.isArray(dados) || dados.length !== 7) dados = padrao();
+let dados = load('entregas-dados', null);
+if (!dados || !Array.isArray(dados) || dados.length !== 7) {
+  dados = dadosVazios();
+}
 const precoSalvo = Number(localStorage.getItem(scopedKey('entregas-preco')));
-let preco = Number.isFinite(precoSalvo) && precoSalvo >= 0 ? precoSalvo : 7.5;
-let objetivo = Math.max(1, Number(localStorage.getItem(scopedKey('entregas-objetivo'))) || 900);
+let preco = Number.isFinite(precoSalvo) && precoSalvo >= 0 ? precoSalvo : null;
+const objetivoSalvo = localStorage.getItem(scopedKey('entregas-objetivo'));
+let objetivo = objetivoSalvo !== null ? Math.max(1, Number(objetivoSalvo)) : null;
 let legado = load('entregas-registros-mensais', {});
 if (!legado || typeof legado !== 'object' || Array.isArray(legado)) legado = {};
 let diarios = load('entregas-diarios-v2', {});
@@ -138,7 +146,7 @@ function getAllTimeSummary() {
 
     return {
         ganho: dailyTotal + legacyTotal,
-        meta: objetivo * monthsTracked,
+        meta: objetivo !== null ? objetivo * monthsTracked : 0,
         primeiroMes: firstMonth,
         mesesContabilizados: monthsTracked
     };
@@ -180,21 +188,26 @@ function renderPlan() {
             <div class="planning-day-fields">
                 <div class="field"><label for="periodoDia">Período de trabalho</label><select id="periodoDia" data-i="${diaSelecionado}" data-c="periodo" ${dia.ativo ? '' : 'disabled'}>${periodos.map(p => `<option ${p === dia.periodo ? 'selected' : ''}>${p}</option>`).join('')}</select></div>
                 <div class="field"><label for="qtdDia">Entregas previstas</label><input id="qtdDia" type="number" min="0" step="1" aria-label="Entregas planejadas" data-i="${diaSelecionado}" data-c="qtd" value="${dia.qtd}" ${dia.ativo ? '' : 'disabled'}></div>
-                <div class="planning-day-estimate"><small>Ganho estimado no dia</small><strong>${moeda(dia.ativo ? dia.qtd * preco : 0)}</strong></div>
+                <div class="planning-day-estimate"><small>Ganho estimado no dia</small><strong>${moeda(dia.ativo && preco !== null ? dia.qtd * preco : 0)}</strong></div>
             </div>
             ${dia.ativo ? '' : '<p class="planning-rest-note">Este dia está marcado como folga e não entra na projeção semanal.</p>'}
         </div>`;
     $('days').innerHTML = `<div class="planning-day-picker">${diasHtml}</div>${detalheHtml}`;
 
     const qtd = dados.reduce((s, d) => s + (d.ativo ? parseNum(d.qtd) : 0), 0);
-    const sem = qtd * preco;
+    const sem = preco !== null ? qtd * preco : 0;
     const mes = sem * 4;
     $('qtd').textContent = qtd;
     $('sem').textContent = moeda(sem);
     $('mes').textContent = moeda(mes);
     $('media').textContent = moeda(sem * 52 / 12);
-    bar('barraPlan', mes, objetivo);
-    $('metaPlan').textContent = mes >= objetivo ? `Projeção acima da meta em ${moeda(mes - objetivo)}.` : `Projeção: faltam ${moeda(objetivo - mes)} para a meta.`;
+    if (objetivo !== null) {
+        bar('barraPlan', mes, objetivo);
+        $('metaPlan').textContent = mes >= objetivo ? `Projeção acima da meta em ${moeda(mes - objetivo)}.` : `Projeção: faltam ${moeda(objetivo - mes)} para a meta.`;
+    } else {
+        bar('barraPlan', 0, 1);
+        $('metaPlan').textContent = 'Configure sua meta mensal para ver a projeção.';
+    }
     save();
 }
 // #endregion
@@ -284,7 +297,7 @@ function renderVisaoGeral() {
         const today = entriesAteHoje().find(e => e.date === hojeStr);
         ganho = today ? totalEntry(today) : 0;
         const diasNoMes = new Date(hoje.getFullYear(), hoje.getMonth() + 1, 0).getDate();
-        meta = objetivo / diasNoMes;
+        meta = objetivo !== null ? objetivo / diasNoMes : null;
         etiquetaGanho = 'Ganhos hoje';
         etiquetaMeta = 'Meta diária estimada';
         etiquetaPeriodo = hoje.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' });
@@ -292,7 +305,7 @@ function renderVisaoGeral() {
     } else if (periodoAtivo === 'semana') {
         const week = getWeekEntries();
         ganho = week.reduce((total, e) => total + totalEntry(e), 0);
-        meta = objetivo * 12 / 52;
+        meta = objetivo !== null ? objetivo * 12 / 52 : null;
         etiquetaGanho = 'Ganhos na semana';
         etiquetaMeta = 'Meta semanal';
         etiquetaPeriodo = 'Semana atual';
@@ -309,17 +322,17 @@ function renderVisaoGeral() {
         ganho = getMonthEarnedUntilToday();
     }
 
-    const falta = Math.max(0, meta - ganho);
-    const percentual = meta > 0 ? Math.round(ganho / meta * 100) : 0;
+    const falta = meta !== null ? Math.max(0, meta - ganho) : 0;
+    const percentual = meta !== null && meta > 0 ? Math.round(ganho / meta * 100) : 0;
 
     $('mesAtualTag').textContent = etiquetaPeriodo;
     $('labelGanhosPrincipal').textContent = etiquetaGanho;
     $('labelMetaPrincipal').textContent = etiquetaMeta;
     $('realMesPrincipal').textContent = moeda(ganho);
-    $('metaMesPrincipal').textContent = moeda(meta);
+    $('metaMesPrincipal').textContent = meta !== null ? moeda(meta) : 'R$ 0';
     $('faltaMesPrincipal').textContent = moeda(falta);
-    $('textoPrincipal').textContent = `${percentual}% da ${textoMeta} alcançada`;
-    bar('barraPrincipal', ganho, meta);
+    $('textoPrincipal').textContent = meta !== null ? `${percentual}% da ${textoMeta} alcançada` : 'Configure sua meta para acompanhar o progresso';
+    bar('barraPrincipal', ganho, meta !== null ? meta : 1);
 
     const weekEntries = getWeekEntries();
     $('qtdSemana').textContent = sum(weekEntries, 'qtd');
@@ -375,8 +388,8 @@ function openView(name) {
 $('dataReal').value = hojeStr;
 $('historicoMes').value = hojeStr.slice(0, 7);
 $('graficoMes').value = hojeStr.slice(0, 7);
-$('valor').value = preco;
-$('objetivo').value = objetivo;
+if (preco !== null) $('valor').value = preco;
+if (objetivo !== null) $('objetivo').value = objetivo;
 for (let a = anoAtual - 3; a <= anoAtual + 3; a++) {
     $('graficoAno').add(new Option(a, a));
     $('graficoAno').value = anoAtual;
@@ -404,11 +417,13 @@ $('days').addEventListener('change', e => {
     renderPlan();
 });
 $('valor').addEventListener('input', () => {
-    preco = parseNum($('valor').value);
+    const val = $('valor').value;
+    preco = val === '' ? null : parseNum(val);
     renderPlan();
 });
 $('objetivo').addEventListener('input', () => {
-    objetivo = Math.max(1, parseNum($('objetivo').value));
+    const val = $('objetivo').value;
+    objetivo = val === '' ? null : Math.max(1, parseNum(val));
     refresh();
 });
 $('graficoMes').onchange = renderGraficoGanhos;
@@ -432,8 +447,9 @@ $('salvarReal').onclick = () => {
     save();
     showToast('Registro salvo', `${qtd} entregas, total ${moeda(ganho + gorjeta)}`, 'success');
     $('msgReal').textContent = `Registro salvo: ${qtd} entregas, total ${moeda(ganho + gorjeta)}.`;
+    $('qtdReal').value = '';
     $('ganhoReal').value = '';
-    $('gorjetaReal').value = '0';
+    $('gorjetaReal').value = '';
     refresh();
 };
 
@@ -490,10 +506,10 @@ $('arquivoImport').onchange = async e => {
         diarios = obj.diarios;
         legado = obj.legado || {};
         if (Array.isArray(obj.dados) && obj.dados.length === 7) dados = obj.dados;
-        preco = parseNum(obj.preco);
-        objetivo = Math.max(1, parseNum(obj.objetivo));
-        $('valor').value = preco;
-        $('objetivo').value = objetivo;
+        preco = obj.preco !== null && obj.preco !== undefined ? parseNum(obj.preco) : null;
+        objetivo = obj.objetivo !== null && obj.objetivo !== undefined ? Math.max(1, parseNum(obj.objetivo)) : null;
+        if (preco !== null) $('valor').value = preco;
+        if (objetivo !== null) $('objetivo').value = objetivo;
         save();
         refresh();
         showToast('Backup importado', 'Seus dados foram restaurados com sucesso', 'success');
@@ -505,4 +521,23 @@ $('arquivoImport').onchange = async e => {
 };
 
 refresh();
+// #endregion
+
+// #region MENU DROPDOWN
+const menuButton = $('menuButton');
+const menuDropdown = $('menuDropdown');
+if (menuButton && menuDropdown) {
+  menuButton.onclick = (e) => {
+    e.stopPropagation();
+    const isHidden = menuDropdown.hidden;
+    menuDropdown.hidden = isHidden;
+    menuButton.setAttribute('aria-expanded', String(!isHidden));
+  };
+  document.addEventListener('click', (e) => {
+    if (!menuDropdown.contains(e.target) && e.target !== menuButton) {
+      menuDropdown.hidden = true;
+      menuButton.setAttribute('aria-expanded', 'false');
+    }
+  });
+}
 // #endregion

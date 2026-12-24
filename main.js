@@ -81,7 +81,7 @@ function migrateLegacyData(userId) {
   if (!hasLegacy) return false;
   for (const key of LEGACY_KEYS) {
     const value = localStorage.getItem(key);
-    if (value !== null) localStorage.setItem(`entregas:${userId}:${key}`, value);
+    if (value !== null && key !== 'entregas-dados') localStorage.setItem(`entregas:${userId}:${key}`, value);
   }
   return true;
 }
@@ -171,7 +171,7 @@ function exportAccountBackup(obj) {
   const restored = { ...a, biometricEnabled:false, createdAt:new Date().toISOString() };
   users.push(restored); write(USERS_KEY, users);
   for (const [key, value] of Object.entries({
-    'entregas-dados':obj.dados, 'entregas-preco':String(obj.preco), 'entregas-objetivo':String(obj.objetivo),
+    'entregas-preco':String(obj.preco), 'entregas-objetivo':String(obj.objetivo),
     'entregas-registros-mensais':JSON.stringify(obj.legado || {}), 'entregas-diarios-v2':JSON.stringify(obj.diarios)
   })) localStorage.setItem(`entregas:${restored.id}:${key}`, value);
   showMessage('Conta e dados importados. Entre com o e-mail/usuário e a senha que já utilizava.', 'success');
@@ -232,3 +232,23 @@ async function initApp() {
 }
 
 initApp();
+
+// Menu dropdown - inicializado após o DOM estar pronto
+document.addEventListener('DOMContentLoaded', () => {
+  const menuButton = $('menuButton');
+  const menuDropdown = $('menuDropdown');
+  if (menuButton && menuDropdown) {
+    menuButton.onclick = (e) => {
+      e.stopPropagation();
+      const isHidden = menuDropdown.hidden;
+      menuDropdown.hidden = isHidden;
+      menuButton.setAttribute('aria-expanded', String(!isHidden));
+    };
+    document.addEventListener('click', (e) => {
+      if (!menuDropdown.contains(e.target) && e.target !== menuButton) {
+        menuDropdown.hidden = true;
+        menuButton.setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
+});
