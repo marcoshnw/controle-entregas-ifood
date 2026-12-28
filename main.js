@@ -105,12 +105,51 @@ async function register(event) {
   setCurrentUser(user);
 }
 async function login(event) {
-  event.preventDefault(); clearMessage();
+  event.preventDefault();
+  clearMessage();
+
   const identity = $('loginIdentity').value.trim().toLowerCase();
   const password = $('loginPassword').value;
-  const user = users.find(u => u.email === identity || u.username.toLowerCase() === identity);
-  if (!user || !(await passwordMatches(password, user))) return showMessage('Usuário/e-mail ou senha incorretos.');
-  $('loginForm').reset(); setCurrentUser(user);
+
+  const user = users.find(
+    u => u.email === identity || u.username.toLowerCase() === identity
+  );
+
+  if (!user || !(await passwordMatches(password, user))) {
+    return showMessage('Usuário/e-mail ou senha incorretos.');
+  }
+
+  const wantsBiometric = isNative && $('loginBiometricToggle').checked;
+
+  if (wantsBiometric && BiometricAuth) {
+    try {
+      const check = await BiometricAuth.checkBiometry();
+
+      if (check.isAvailable) {
+        await BiometricAuth.authenticate({
+          reason: 'Confirme sua identidade para ativar o acesso biométrico.',
+          cancelTitle: 'Cancelar',
+          allowDeviceCredential: false,
+          androidTitle: 'Ativar acesso biométrico',
+          androidSubtitle: 'Meu Controle de Entregas'
+        });
+
+        // Só ativa depois da confirmação biométrica.
+        user.biometricEnabled = true;
+        write(USERS_KEY, users);
+        write(BIO_KEY, { userId: user.id });
+
+      } else {
+        console.warn('Biometria indisponível. Continuando com senha.');
+      }
+    } catch (e) {
+      // Cancelamento ou falha não impedem o login por senha.
+      console.warn('Biometria não confirmada. Continuando com senha.');
+    }
+  }
+
+  $('loginForm').reset();
+  setCurrentUser(user);
 }
 async function recover(event) {
   event.preventDefault(); clearMessage();
@@ -184,16 +223,26 @@ async function importBackup(event) {
   finally { event.target.value = ''; }
 }
 
+
 document.querySelectorAll('[data-password-toggle]').forEach(button => {
   button.addEventListener('click', () => {
     const field = $(button.dataset.passwordToggle);
     if (!field) return;
+
     const reveal = field.type === 'password';
+
     field.type = reveal ? 'text' : 'password';
-    button.setAttribute('aria-pressed', String(!reveal));
-    button.setAttribute('aria-label', reveal ? 'Ocultar senha' : 'Mostrar senha');
+
+    button.classList.toggle('is-visible', reveal);
+
+    button.setAttribute('aria-pressed', String(reveal));
+    button.setAttribute(
+      'aria-label',
+      reveal ? 'Ocultar senha' : 'Mostrar senha'
+    );
   });
 });
+
 
 $('loginForm').addEventListener('submit', login);
 $('registerForm').addEventListener('submit', register);
@@ -239,6 +288,7 @@ menuDropdown.addEventListener('click', (event) => {
 
 async function initApp() {
   await loadCapacitor();
+  $('loginBiometricOption').hidden = !isNative;
   
   updateBiometricButton();
   if (users.length === 0) showPanel('register');

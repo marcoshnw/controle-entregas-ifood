@@ -13,10 +13,61 @@
     <div class="auth-brand"><div class="auth-brand-icon">🚴</div><h1>Controle de Entregas</h1><p>Organize seus ganhos e acompanhe suas metas.</p></div>
     <div id="authMessage" class="auth-message" role="status" aria-live="polite" hidden></div>
     <section id="auth-login" class="auth-panel" hidden>
-     <h2>Bem-vindo de volta!</h2><p class="auth-subtitle">Entre para acessar seus resultados.</p>
+     <h2>Acesse sua conta</h2>
      <form id="loginForm">
       <label for="loginIdentity">E-mail ou usuário</label><div class="input-with-icon"><input id="loginIdentity" autocomplete="username" required placeholder="Seu e-mail ou usuário"><svg class="input-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg></div>
-      <label for="loginPassword">Senha</label><div class="password-field"><input id="loginPassword" type="password" autocomplete="current-password" required placeholder="Sua senha"><svg class="lock-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg><button class="password-toggle" type="button" data-password-toggle="loginPassword" aria-label="Mostrar senha" aria-pressed="false"><svg class="eye-open" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle></svg><svg class="eye-closed" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg></button></div>
+      <label for="loginPassword">Senha</label>
+
+<div class="password-field">
+
+  <input
+    id="loginPassword"
+    type="password"
+    autocomplete="current-password"
+    required
+    placeholder="Sua senha"
+  >
+
+  <svg class="lock-icon" viewBox="0 0 24 24" aria-hidden="true">
+    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+  </svg>
+
+  <button
+    class="password-toggle"
+    type="button"
+    data-password-toggle="loginPassword"
+    aria-label="Mostrar senha"
+    aria-pressed="false"
+  >
+    <!-- Olho aberto -->
+    <svg class="eye-open" viewBox="0 0 24 24" aria-hidden="true" hidden>
+      <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path>
+      <circle cx="12" cy="12" r="3"></circle>
+    </svg>
+
+    <!-- Olho fechado -->
+    <svg class="eye-closed" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+      <line x1="1" y1="1" x2="23" y2="23"></line>
+    </svg>
+  </button>
+
+</div>
+      <div class="login-biometric-option" id="loginBiometricOption" hidden>
+  <div class="login-biometric-info">
+    <span class="login-biometric-icon">◎</span>
+    <span>
+      <strong>Ativar biometria</strong>
+      <small>Usar digital ou reconhecimento biométrico</small>
+    </span>
+  </div>
+
+  <label class="biometric-switch" for="loginBiometricToggle">
+    <input type="checkbox" id="loginBiometricToggle">
+    <span class="biometric-slider"></span>
+  </label>
+</div>
       <button id="showRecover" class="auth-link auth-recover-link" type="button">Esqueci minha senha <span aria-hidden="true">›</span></button>
       <button class="auth-primary" type="submit">Entrar</button>
      </form>
