@@ -208,6 +208,35 @@ $('importAccountBackup').onclick = () => $('accountBackupFile').click();
 $('accountBackupFile').addEventListener('change', importBackup);
 
 // Inicializar aplicação
+
+const menuButton = $('menuButton');
+const menuDropdown = $('menuDropdown');
+
+menuButton.addEventListener('click', (event) => {
+    event.stopPropagation();
+
+    const isOpen = !menuDropdown.hidden;
+
+    menuDropdown.hidden = isOpen;
+    menuButton.setAttribute('aria-expanded', String(!isOpen));
+});
+
+// Fechar ao clicar fora do menu
+document.addEventListener('click', (event) => {
+    if (!event.target.closest('.account-menu-wrapper')) {
+        menuDropdown.hidden = true;
+        menuButton.setAttribute('aria-expanded', 'false');
+    }
+});
+
+// Fechar ao selecionar uma opção
+menuDropdown.addEventListener('click', (event) => {
+    if (event.target.closest('button')) {
+        menuDropdown.hidden = true;
+        menuButton.setAttribute('aria-expanded', 'false');
+    }
+});
+
 async function initApp() {
   await loadCapacitor();
   
