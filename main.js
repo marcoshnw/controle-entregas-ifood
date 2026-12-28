@@ -190,7 +190,7 @@ document.querySelectorAll('[data-password-toggle]').forEach(button => {
     if (!field) return;
     const reveal = field.type === 'password';
     field.type = reveal ? 'text' : 'password';
-    button.setAttribute('aria-pressed', String(reveal));
+    button.setAttribute('aria-pressed', String(!reveal));
     button.setAttribute('aria-label', reveal ? 'Ocultar senha' : 'Mostrar senha');
   });
 });
@@ -232,23 +232,3 @@ async function initApp() {
 }
 
 initApp();
-
-// Menu dropdown - inicializado após o DOM estar pronto
-document.addEventListener('DOMContentLoaded', () => {
-  const menuButton = $('menuButton');
-  const menuDropdown = $('menuDropdown');
-  if (menuButton && menuDropdown) {
-    menuButton.onclick = (e) => {
-      e.stopPropagation();
-      const isHidden = menuDropdown.hidden;
-      menuDropdown.hidden = isHidden;
-      menuButton.setAttribute('aria-expanded', String(!isHidden));
-    };
-    document.addEventListener('click', (e) => {
-      if (!menuDropdown.contains(e.target) && e.target !== menuButton) {
-        menuDropdown.hidden = true;
-        menuButton.setAttribute('aria-expanded', 'false');
-      }
-    });
-  }
-});

@@ -524,20 +524,29 @@ refresh();
 // #endregion
 
 // #region MENU DROPDOWN
-const menuButton = $('menuButton');
-const menuDropdown = $('menuDropdown');
-if (menuButton && menuDropdown) {
-  menuButton.onclick = (e) => {
-    e.stopPropagation();
-    const isHidden = menuDropdown.hidden;
-    menuDropdown.hidden = isHidden;
-    menuButton.setAttribute('aria-expanded', String(!isHidden));
-  };
-  document.addEventListener('click', (e) => {
-    if (!menuDropdown.contains(e.target) && e.target !== menuButton) {
-      menuDropdown.hidden = true;
-      menuButton.setAttribute('aria-expanded', 'false');
-    }
-  });
+function initMenuDropdown() {
+  const menuButton = $('menuButton');
+  const menuDropdown = $('menuDropdown');
+  if (menuButton && menuDropdown) {
+    menuButton.onclick = (e) => {
+      e.stopPropagation();
+      const isHidden = menuDropdown.hidden;
+      menuDropdown.hidden = isHidden;
+      menuButton.setAttribute('aria-expanded', String(!isHidden));
+    };
+    document.addEventListener('click', (e) => {
+      if (!menuDropdown.contains(e.target) && e.target !== menuButton) {
+        menuDropdown.hidden = true;
+        menuButton.setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
+}
+
+// Inicializar o menu quando o DOM estiver pronto
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initMenuDropdown);
+} else {
+  initMenuDropdown();
 }
 // #endregion
