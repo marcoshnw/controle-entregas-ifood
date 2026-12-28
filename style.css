@@ -963,3 +963,182 @@ input.error, select.error { animation: shake 0.4s ease-in-out; }
 
 
 
+
+/* === AJUSTE FINAL: CENTRALIZAÇÃO DA AUTENTICAÇÃO === */
+
+html,
+body {
+  min-height: 100%;
+}
+
+.auth-screen {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  height: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 16px;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.auth-card {
+  width: min(100%, 450px);
+  max-width: 450px;
+  margin: auto;
+  flex-shrink: 0;
+}
+
+.auth-brand {
+  min-height: auto;
+  padding: 18px 15px 28px;
+}
+
+.auth-brand-icon {
+  width: 48px;
+  height: 48px;
+  margin-bottom: 8px;
+  font-size: 25px;
+}
+
+.auth-brand h1 {
+  font-size: 21px;
+}
+
+.auth-brand p {
+  margin-top: 4px;
+}
+
+.auth-panel {
+  padding: 16px 20px 20px;
+}
+
+.auth-panel h2 {
+  font-size: 19px;
+}
+
+.auth-subtitle {
+  margin-bottom: 12px;
+}
+
+.auth-panel form {
+  gap: 7px;
+}
+
+.auth-panel form label {
+  margin: 0 0 2px;
+}
+
+.auth-panel form input {
+  min-height: 42px;
+}
+
+.auth-primary,
+.auth-biometric,
+.auth-secondary {
+  min-height: 42px;
+}
+
+.auth-primary {
+  margin-top: 8px;
+}
+
+.auth-divider {
+  margin: 10px 0;
+}
+
+.auth-link {
+  margin-top: 8px;
+}
+
+/* Celulares com pouca altura */
+@media (max-height: 760px) {
+  .auth-screen {
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+
+  .auth-brand {
+    padding-top: 10px;
+    padding-bottom: 20px;
+  }
+
+  .auth-brand-icon {
+    width: 40px;
+    height: 40px;
+    margin-bottom: 5px;
+    font-size: 22px;
+  }
+
+  .auth-panel {
+    padding-top: 12px;
+    padding-bottom: 14px;
+  }
+
+  .auth-subtitle {
+    margin-bottom: 8px;
+  }
+
+  .auth-panel form {
+    gap: 5px;
+  }
+
+  .auth-panel form input {
+    min-height: 39px;
+  }
+
+  .auth-primary,
+  .auth-biometric,
+  .auth-secondary {
+    min-height: 39px;
+  }
+
+  .auth-divider {
+    margin: 7px 0;
+  }
+
+  .auth-link {
+    margin-top: 5px;
+  }
+}
+
+/* Telas extremamente baixas */
+@media (max-height: 620px) {
+  .auth-screen {
+    align-items: flex-start;
+  }
+
+  .auth-brand {
+    padding-top: 6px;
+    padding-bottom: 15px;
+  }
+
+  .auth-panel {
+    padding-top: 8px;
+    padding-bottom: 10px;
+  }
+
+  .auth-panel form input {
+    min-height: 36px;
+  }
+}
+
+/* Ajuste horizontal para celulares */
+@media (max-width: 600px) {
+  .auth-screen {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .auth-card {
+    width: 100%;
+  }
+
+  .auth-panel {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+}
